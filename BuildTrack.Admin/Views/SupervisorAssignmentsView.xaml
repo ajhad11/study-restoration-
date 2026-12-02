@@ -1,0 +1,64 @@
+<UserControl x:Class="BuildTrack.Admin.Views.SupervisorAssignmentsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:BuildTrack.Admin.ViewModels"
+             mc:Ignorable="d" d:DesignHeight="700" d:DesignWidth="1000"
+             d:DataContext="{d:DesignInstance vm:SupervisorAssignmentsViewModel}">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="Supervisor Project Site Assignments" FontSize="18" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}"/>
+            <TextBlock Text="Assign supervisors to manage specific construction sites. Multiple supervisors can be assigned to a project." FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"/>
+        </StackPanel>
+
+        <!-- Assignment Form Bar -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                    <TextBlock Text="Select Project *" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding Projects}" SelectedValue="{Binding SelectedProjectId}" SelectedValuePath="Id" DisplayMemberPath="Name"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                    <TextBlock Text="Select Site Supervisor *" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding Supervisors}" SelectedValue="{Binding SelectedSupervisorId}" SelectedValuePath="Id" DisplayMemberPath="FullName"/>
+                </StackPanel>
+
+                <Button Grid.Column="2" Content="+ Assign to Site" Command="{Binding AssignCommand}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Bottom" Height="36"/>
+            </Grid>
+        </Border>
+
+        <!-- Assignments DataGrid -->
+        <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}">
+            <DataGrid ItemsSource="{Binding Assignments}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Project Site Name" Binding="{Binding ProjectName}" Width="2*"/>
+                    <DataGridTextColumn Header="Assigned Supervisor" Binding="{Binding SupervisorName}" Width="2*"/>
+                    <DataGridTextColumn Header="Assignment Date" Binding="{Binding AssignedAt, StringFormat='{}{0:yyyy-MM-dd}'}" Width="1.5*"/>
+                    <DataGridTemplateColumn Header="Action" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="Remove" Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}" Style="{StaticResource DangerButtonStyle}" Height="28" Padding="10,2" FontSize="11"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

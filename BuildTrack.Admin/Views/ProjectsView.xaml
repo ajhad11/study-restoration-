@@ -1,0 +1,255 @@
+<UserControl x:Class="BuildTrack.Admin.Views.ProjectsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:BuildTrack.Admin.ViewModels"
+             mc:Ignorable="d" d:DesignHeight="950" d:DesignWidth="1150"
+             d:DataContext="{d:DesignInstance vm:ProjectsViewModel}">
+    <Grid Margin="24">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1*"/>
+            <ColumnDefinition Width="1.5*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left: Projects List & Filter -->
+        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Margin="0,0,12,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header & Create -->
+                <Grid Grid.Row="0" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Project Management" FontSize="18" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}"/>
+                        <TextBlock Text="Construction projects &amp; profit tracking" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="+ New Project" Command="{Binding OpenAddFormCommand}" Style="{StaticResource PrimaryButtonStyle}"/>
+                </Grid>
+
+                <!-- Filter Controls -->
+                <Grid Grid.Row="1" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="1.2*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0" ToolTip="Search projects by name, client, site..."/>
+                    <ComboBox Grid.Column="1" SelectedValue="{Binding SelectedStatusFilter}" SelectedValuePath="Tag">
+                        <ComboBoxItem Content="All Statuses" Tag="all" IsSelected="True"/>
+                        <ComboBoxItem Content="In Progress" Tag="in_progress"/>
+                        <ComboBoxItem Content="Planning" Tag="planning"/>
+                        <ComboBoxItem Content="Completed" Tag="completed"/>
+                        <ComboBoxItem Content="On Hold" Tag="on_hold"/>
+                    </ComboBox>
+                </Grid>
+
+                <!-- Projects DataGrid -->
+                <DataGrid Grid.Row="2" ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Project" Binding="{Binding Name}" Width="2*"/>
+                        <DataGridTextColumn Header="Client" Binding="{Binding ClientName}" Width="1.5*"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*"/>
+                        <DataGridTextColumn Header="Agreed Cost" Binding="{Binding AgreedConstructionCost, Converter={StaticResource CurrencyConverter}}" Width="1.2*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- Right: Dedicated Financial Details Page -->
+        <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}" Margin="12,0,0,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- Project Title & Edit Action -->
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{Binding SelectedProject.Name, FallbackValue='Select a project'}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}"/>
+                            <TextBlock Text="{Binding SelectedProject.ClientName, StringFormat='Client: {0}'}" FontSize="13" Foreground="{StaticResource PrimaryBlueBrush}" Margin="0,2,0,0"/>
+                            <TextBlock Text="{Binding SelectedProject.SiteAddress, StringFormat='Site: {0}'}" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,2,0,0"/>
+                            <TextBlock Text="{Binding SelectedProject.AssignedSupervisorNames, StringFormat='Assigned Site Supervisors: {0}'}" FontSize="12" FontWeight="SemiBold" Foreground="#047857" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Edit Project" Command="{Binding OpenEditFormCommand}" CommandParameter="{Binding SelectedProject}" Style="{StaticResource OutlinedButtonStyle}" VerticalAlignment="Top"/>
+                    </Grid>
+
+                    <!-- Financial Invariant Highlights -->
+                    <UniformGrid Columns="3" Margin="0,0,0,16">
+                        <!-- Agreed Cost -->
+                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="Agreed Construction Cost" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}"/>
+                                <TextBlock Text="{Binding SelectedProject.AgreedConstructionCost, Converter={StaticResource CurrencyConverter}}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Target 15% Profit -->
+                        <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="3,0,3,0">
+                            <StackPanel>
+                                <TextBlock Text="Target Profit (15% Only)" FontSize="11" FontWeight="SemiBold" Foreground="#166534"/>
+                                <TextBlock Text="{Binding SelectedProject.CalculatedCompanyProfit, Converter={StaticResource CurrencyConverter}}" FontSize="16" FontWeight="Bold" Foreground="#15803D" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Construction + Profit Total -->
+                        <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="8" Padding="12" Margin="6,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Cost + Target Profit" FontSize="11" FontWeight="SemiBold" Foreground="#1E40AF"/>
+                                <TextBlock Text="{Binding SelectedProject.ConstructionAmountWithProfit, Converter={StaticResource CurrencyConverter}}" FontSize="16" FontWeight="Bold" Foreground="#1D4ED8" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <UniformGrid Columns="3" Margin="0,0,0,20">
+                        <!-- Total Payments Received -->
+                        <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="Payments Received" FontSize="11" FontWeight="SemiBold" Foreground="#166534"/>
+                                <TextBlock Text="{Binding SelectedProject.TotalPaymentsReceived, Converter={StaticResource CurrencyConverter}}" FontSize="16" FontWeight="Bold" Foreground="#15803D" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Construction Spent -->
+                        <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="8" Padding="12" Margin="3,0,3,0">
+                            <StackPanel>
+                                <TextBlock Text="Construction Expenses Spent" FontSize="11" FontWeight="SemiBold" Foreground="#991B1B"/>
+                                <TextBlock Text="{Binding SelectedProject.TotalConstructionExpenses, Converter={StaticResource CurrencyConverter}}" FontSize="16" FontWeight="Bold" Foreground="#DC2626" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Outstanding Receivable -->
+                        <Border Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="8" Padding="12" Margin="6,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Outstanding Receivable" FontSize="11" FontWeight="SemiBold" Foreground="#92400E"/>
+                                <TextBlock Text="{Binding SelectedProject.OutstandingReceivable, Converter={StaticResource CurrencyConverter}}" FontSize="16" FontWeight="Bold" Foreground="#D97706" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <!-- Client Payments for this Project -->
+                    <TextBlock Text="Client Payments Received" FontSize="14" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}" Margin="0,0,0,8"/>
+                    <DataGrid ItemsSource="{Binding ProjectPayments}" MaxHeight="160" Margin="0,0,0,18">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Receipt #" Binding="{Binding ReceiptNumber}" Width="*"/>
+                            <DataGridTextColumn Header="Payment Date" Binding="{Binding PaymentDate}" Width="*"/>
+                            <DataGridTextColumn Header="Method" Binding="{Binding PaymentMethod}" Width="*"/>
+                            <DataGridTextColumn Header="Amount" Binding="{Binding Amount, Converter={StaticResource CurrencyConverter}}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Construction Expenses -->
+                    <TextBlock Text="Site Construction Purchases" FontSize="14" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}" Margin="0,0,0,8"/>
+                    <DataGrid ItemsSource="{Binding ProjectConstructionExpenses}" MaxHeight="160" Margin="0,0,0,18">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Expense #" Binding="{Binding ExpenseNumber}" Width="*"/>
+                            <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="2*"/>
+                            <DataGridTextColumn Header="Supervisor" Binding="{Binding SupervisorName}" Width="*"/>
+                            <DataGridTextColumn Header="Amount" Binding="{Binding TotalAmount, Converter={StaticResource CurrencyConverter}}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Purchase Item Details -->
+                    <TextBlock Text="Specific Purchase Line Items" FontSize="14" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}" Margin="0,0,0,8"/>
+                    <DataGrid ItemsSource="{Binding ProjectPurchaseItems}" MaxHeight="160">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Material / Item" Binding="{Binding ItemName}" Width="2*"/>
+                            <DataGridTextColumn Header="Quantity" Binding="{Binding Quantity}" Width="*"/>
+                            <DataGridTextColumn Header="Unit" Binding="{Binding Unit}" Width="*"/>
+                            <DataGridTextColumn Header="Unit Price" Binding="{Binding UnitPrice, Converter={StaticResource CurrencyConverter}}" Width="*"/>
+                            <DataGridTextColumn Header="Line Total" Binding="{Binding LineTotal, Converter={StaticResource CurrencyConverter}}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Modal Dialog: Create / Edit Project -->
+        <Grid Grid.ColumnSpan="2" Background="#80000000" Visibility="{Binding IsFormVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Border Width="600" Background="White" CornerRadius="10" Padding="28" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="650">
+                    <StackPanel>
+                        <TextBlock Text="Project Details Form" FontSize="18" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}" Margin="0,0,0,16"/>
+
+                        <!-- Project Name -->
+                        <TextBlock Text="Project Name *" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource MainTextBrush}" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding FormName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+
+                        <!-- Client Dropdown -->
+                        <TextBlock Text="Select Client *" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource MainTextBrush}" Margin="0,0,0,4"/>
+                        <ComboBox ItemsSource="{Binding Clients}" SelectedValue="{Binding FormClientId}" SelectedValuePath="Id" DisplayMemberPath="Name" Margin="0,0,0,12"/>
+
+                        <!-- Site Address -->
+                        <TextBlock Text="Site Location / Address" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource MainTextBrush}" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding FormSiteAddress, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+
+                        <!-- Dates -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                <TextBlock Text="Start Date (YYYY-MM-DD)" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox Text="{Binding FormStartDate, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                <TextBlock Text="Expected End Date" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox Text="{Binding FormExpectedEndDate, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Agreed Construction Cost & 15% Profit -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                <TextBlock Text="Agreed Construction Cost (₹) *" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox Text="{Binding FormAgreedCost, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                <TextBlock Text="Company Profit Rate (% default 15)" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox Text="{Binding FormProfitPercentage, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Planning & Other Charges -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                <TextBlock Text="Planning &amp; Designing Charges (₹)" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox Text="{Binding FormPlanningCharges, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                <TextBlock Text="Other Additional Charges (₹)" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox Text="{Binding FormOtherCharges, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Notes -->
+                        <TextBlock Text="Project Notes &amp; Specifications" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding FormNotes, UpdateSourceTrigger=PropertyChanged}" Height="60" AcceptsReturn="True" TextWrapping="Wrap" Margin="0,0,0,20"/>
+
+                        <!-- Buttons -->
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Cancel" Command="{Binding CloseFormCommand}" Style="{StaticResource OutlinedButtonStyle}" Margin="0,0,10,0"/>
+                            <Button Content="Save Project" Command="{Binding SaveProjectCommand}" Style="{StaticResource PrimaryButtonStyle}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

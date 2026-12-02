@@ -1,0 +1,98 @@
+<UserControl x:Class="BuildTrack.Admin.Views.CompanySettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:BuildTrack.Admin.ViewModels"
+             mc:Ignorable="d" d:DesignHeight="800" d:DesignWidth="1000"
+             d:DataContext="{d:DesignInstance vm:CompanySettingsViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24">
+            <TextBlock Text="Company Settings &amp; Supabase Integration" FontSize="18" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}" Margin="0,0,0,16"/>
+
+            <!-- Success Alert -->
+            <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,16"
+                    Visibility="{Binding SuccessMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding SuccessMessage}" Foreground="#15803D" FontSize="13" FontWeight="SemiBold"/>
+            </Border>
+
+            <!-- Card 1: Company Profile -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="Corporate Construction Profile" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,0,0,14"/>
+
+                    <TextBlock Text="Company Legal Name" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding Settings.CompanyName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Brand Tagline" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding Settings.Tagline, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                            <TextBlock Text="Official Phone" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding Settings.Phone, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                            <TextBlock Text="Official Email" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding Settings.Email, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Registered Office Address" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding Settings.Address, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                            <TextBlock Text="Default Financial Currency" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding Settings.Currency, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" Background="#F8FAFC"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                            <TextBlock Text="Target Construction Profit Rate (% default 15)" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding Settings.DefaultProfitPercentage, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Card 2: Supabase PostgreSQL Cloud Integration -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,20">
+                <StackPanel>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Supabase PostgreSQL Backend Configuration" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}"/>
+                        <Border Grid.Column="1" Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="6" Padding="10,4">
+                            <TextBlock Text="● Supabase Service Active" Foreground="#15803D" FontSize="12" FontWeight="SemiBold"/>
+                        </Border>
+                    </Grid>
+
+                    <TextBlock Text="Supabase Project URL" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding SupabaseUrl, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Supabase Public / Anon Key (Keep service-role secret keys safe)" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding SupabaseAnonKey, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Storage Bucket for Receipt Photos" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding SupabaseStorageBucket, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,16"/>
+
+                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12">
+                        <TextBlock Text="BuildTrack uses Supabase PostgreSQL Row Level Security (RLS) to safeguard financial data. Service-role master keys are never stored in the client desktop frontend."
+                                   FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Button Content="Save Company Settings" Command="{Binding SaveCompanySettingsCommand}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Right" Height="40" Padding="24,0"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

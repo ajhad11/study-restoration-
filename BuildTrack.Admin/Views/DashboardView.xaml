@@ -1,0 +1,202 @@
+<UserControl x:Class="BuildTrack.Admin.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:BuildTrack.Admin.ViewModels"
+             mc:Ignorable="d" d:DesignHeight="1200" d:DesignWidth="1100"
+             d:DataContext="{d:DesignInstance vm:DashboardViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24">
+            <!-- Header & Refresh -->
+            <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Executive Financial &amp; Construction Dashboard" FontSize="20" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}"/>
+                    <TextBlock Text="Real-time metrics calculated dynamically from Supabase database records" FontSize="13" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+                <Button Grid.Column="1" Content="↻ Refresh Dashboard" Command="{Binding LoadCommand}" Style="{StaticResource OutlinedButtonStyle}"/>
+            </Grid>
+
+            <!-- Row 1: KPI Statistic Cards -->
+            <UniformGrid Columns="4" Margin="0,0,0,16">
+                <!-- Total Construction Value -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="6">
+                    <StackPanel>
+                        <TextBlock Text="Total Construction Cost" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}"/>
+                        <TextBlock Text="{Binding Metrics.TotalConstructionCost, Converter={StaticResource CurrencyConverter}}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,6,0,4"/>
+                        <TextBlock Text="All registered projects" FontSize="11" Foreground="{StaticResource MutedTextBrush}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 15% Target Company Profit -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="6" Background="#F0FDF4" BorderBrush="#BBF7D0">
+                    <StackPanel>
+                        <TextBlock Text="Target Company Profit (15%)" FontSize="12" FontWeight="SemiBold" Foreground="#166534"/>
+                        <TextBlock Text="{Binding Metrics.CalculatedCompanyProfit, Converter={StaticResource CurrencyConverter}}" FontSize="20" FontWeight="Bold" Foreground="#15803D" Margin="0,6,0,4"/>
+                        <TextBlock Text="Strictly 15% of construction cost" FontSize="11" Foreground="#166534"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Total Client Payments Received -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="6">
+                    <StackPanel>
+                        <TextBlock Text="Client Payments Received" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}"/>
+                        <TextBlock Text="{Binding Metrics.TotalPaymentsReceived, Converter={StaticResource CurrencyConverter}}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource PrimaryBlueBrush}" Margin="0,6,0,4"/>
+                        <TextBlock Text="Company-wide collections" FontSize="11" Foreground="{StaticResource MutedTextBrush}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Total Site Purchases / Expenses -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="6">
+                    <StackPanel>
+                        <TextBlock Text="Total Project Expenses" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}"/>
+                        <TextBlock Text="{Binding Metrics.TotalProjectExpenses, Converter={StaticResource CurrencyConverter}}" FontSize="20" FontWeight="Bold" Foreground="#E11D48" Margin="0,6,0,4"/>
+                        <TextBlock Text="Materials &amp; site labor" FontSize="11" Foreground="{StaticResource MutedTextBrush}"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Row 2: Treasury & Balances -->
+            <UniformGrid Columns="4" Margin="0,0,0,24">
+                <!-- Cash Balance -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="6">
+                    <StackPanel>
+                        <TextBlock Text="Office Cash Chest Balance" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}"/>
+                        <TextBlock Text="{Binding Metrics.CashAccountBalance, Converter={StaticResource CurrencyConverter}}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}" Margin="0,6,0,4"/>
+                        <TextBlock Text="Petty cash in office" FontSize="11" Foreground="{StaticResource MutedTextBrush}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Bank Balance -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="6">
+                    <StackPanel>
+                        <TextBlock Text="Bank Accounts Balance" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}"/>
+                        <TextBlock Text="{Binding Metrics.BankAccountBalance, Converter={StaticResource CurrencyConverter}}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}" Margin="0,6,0,4"/>
+                        <TextBlock Text="Operating bank accounts" FontSize="11" Foreground="{StaticResource MutedTextBrush}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Total Available Company Cash -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="6" Background="#EFF6FF" BorderBrush="#BFDBFE">
+                    <StackPanel>
+                        <TextBlock Text="Available Company Cash" FontSize="12" FontWeight="SemiBold" Foreground="#1E40AF"/>
+                        <TextBlock Text="{Binding Metrics.TotalCompanyCashBalance, Converter={StaticResource CurrencyConverter}}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryBlueBrush}" Margin="0,6,0,4"/>
+                        <TextBlock Text="Bank + Office Cash" FontSize="11" Foreground="#1E40AF"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Outstanding Supervisor Funds -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="6" Background="#FFFBEB" BorderBrush="#FDE68A">
+                    <StackPanel>
+                        <TextBlock Text="Outstanding Supervisor Funds" FontSize="12" FontWeight="SemiBold" Foreground="#92400E"/>
+                        <TextBlock Text="{Binding Metrics.OutstandingSupervisorFunds, Converter={StaticResource CurrencyConverter}}" FontSize="18" FontWeight="Bold" Foreground="#D97706" Margin="0,6,0,4"/>
+                        <TextBlock Text="Advances held at sites" FontSize="11" Foreground="#92400E"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Row 3: Expense Category Cost Breakdown Cards -->
+            <TextBlock Text="Expense &amp; Cost Category Breakdown" FontSize="16" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}" Margin="0,0,0,12"/>
+            <Grid Margin="0,0,0,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Margin="6">
+                    <StackPanel>
+                        <TextBlock Text="Construction Expenses" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource PrimaryNavyBrush}"/>
+                        <TextBlock Text="{Binding ConstructionCostBreakdown, Converter={StaticResource CurrencyConverter}}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,6,0,0"/>
+                        <TextBlock Text="Cement, steel, sand, site masons" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}" Margin="6">
+                    <StackPanel>
+                        <TextBlock Text="Planning Charges" FontWeight="SemiBold" FontSize="13" Foreground="#0284C7"/>
+                        <TextBlock Text="{Binding PlanningCostBreakdown, Converter={StaticResource CurrencyConverter}}" FontSize="16" FontWeight="Bold" Foreground="#0284C7" Margin="0,6,0,0"/>
+                        <TextBlock Text="Municipal approvals, permits" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Margin="6">
+                    <StackPanel>
+                        <TextBlock Text="Designing Fees" FontWeight="SemiBold" FontSize="13" Foreground="#7C3AED"/>
+                        <TextBlock Text="{Binding DesigningCostBreakdown, Converter={StaticResource CurrencyConverter}}" FontSize="16" FontWeight="Bold" Foreground="#7C3AED" Margin="0,6,0,0"/>
+                        <TextBlock Text="3D elevation, structural drawings" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="3" Style="{StaticResource CardBorderStyle}" Margin="6">
+                    <StackPanel>
+                        <TextBlock Text="Additional &amp; Overhead" FontWeight="SemiBold" FontSize="13" Foreground="#D97706"/>
+                        <TextBlock Text="{Binding AdditionalCostBreakdown, Converter={StaticResource CurrencyConverter}}" FontSize="16" FontWeight="Bold" Foreground="#D97706" Margin="0,6,0,0"/>
+                        <TextBlock Text="Office rent, utilities, transport" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Row 4: Project-wise Summary Table -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,24">
+                <StackPanel>
+                    <TextBlock Text="Project-wise Cost &amp; Profit Summary" FontSize="16" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}" Margin="0,0,0,14"/>
+                    <DataGrid ItemsSource="{Binding ProjectSummaries}" MaxHeight="250">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Project Name" Binding="{Binding Name}" Width="2*"/>
+                            <DataGridTextColumn Header="Client" Binding="{Binding ClientName}" Width="1.5*"/>
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="1*"/>
+                            <DataGridTextColumn Header="Agreed Cost" Binding="{Binding AgreedConstructionCost, Converter={StaticResource CurrencyConverter}}" Width="1.2*"/>
+                            <DataGridTextColumn Header="15% Target Profit" Binding="{Binding CalculatedCompanyProfit, Converter={StaticResource CurrencyConverter}}" Width="1.2*"/>
+                            <DataGridTextColumn Header="Client Payments" Binding="{Binding TotalPaymentsReceived, Converter={StaticResource CurrencyConverter}}" Width="1.2*"/>
+                            <DataGridTextColumn Header="Construction Spent" Binding="{Binding TotalConstructionExpenses, Converter={StaticResource CurrencyConverter}}" Width="1.2*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Row 5: Two Column Recent Activity -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Recent Client Payments -->
+                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="Recent Client Payments" FontSize="15" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}" Margin="0,0,0,12"/>
+                        <DataGrid ItemsSource="{Binding RecentPayments}" MaxHeight="220">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Receipt #" Binding="{Binding ReceiptNumber}" Width="*"/>
+                                <DataGridTextColumn Header="Client" Binding="{Binding ClientName}" Width="1.5*"/>
+                                <DataGridTextColumn Header="Date" Binding="{Binding PaymentDate}" Width="*"/>
+                                <DataGridTextColumn Header="Amount" Binding="{Binding Amount, Converter={StaticResource CurrencyConverter}}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Recent Site Purchases -->
+                <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}" Margin="8,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Recent Purchases &amp; Expenses" FontSize="15" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}" Margin="0,0,0,12"/>
+                        <DataGrid ItemsSource="{Binding RecentExpenses}" MaxHeight="220">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Expense #" Binding="{Binding ExpenseNumber}" Width="*"/>
+                                <DataGridTextColumn Header="Item / Description" Binding="{Binding Description}" Width="1.5*"/>
+                                <DataGridTextColumn Header="Supervisor" Binding="{Binding SupervisorName}" Width="*"/>
+                                <DataGridTextColumn Header="Total Amount" Binding="{Binding TotalAmount, Converter={StaticResource CurrencyConverter}}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

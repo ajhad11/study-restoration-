@@ -1,0 +1,134 @@
+<UserControl x:Class="BuildTrack.Admin.Views.SupervisorFundTransfersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:BuildTrack.Admin.ViewModels"
+             mc:Ignorable="d" d:DesignHeight="850" d:DesignWidth="1100"
+             d:DataContext="{d:DesignInstance vm:SupervisorFundTransfersViewModel}">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Supervisor Fund Transfers (Treasury Advances)" FontSize="18" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}"/>
+                <TextBlock Text="Transfer advances to site supervisors. Transfers decrease company accounts but do NOT count as construction expenses." FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"/>
+            </StackPanel>
+            <Button Grid.Column="1" Content="+ Issue Fund Transfer" Command="{Binding OpenAddFormCommand}" Style="{StaticResource PrimaryButtonStyle}"/>
+        </Grid>
+
+        <!-- Supervisor Outstanding Balances Ledger Strip -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16" Padding="14">
+            <StackPanel>
+                <TextBlock Text="Supervisor Outstanding Fund Balances (Formula: Transfers − Expenses − Returns + Adjustments)" FontSize="13" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}" Margin="0,0,0,10"/>
+                <ItemsControl ItemsSource="{Binding FundSummaries}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,12,6" MinWidth="220">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding SupervisorName}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource PrimaryNavyBrush}"/>
+                                    <TextBlock Text="{Binding EmployeeCode}" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <TextBlock Text="Balance: " FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"/>
+                                        <TextBlock Text="{Binding CurrentBalance, Converter={StaticResource CurrencyConverter}}" FontWeight="Bold" FontSize="14"
+                                                   Foreground="{Binding CurrentBalance, Converter={StaticResource NegativeBalanceBrushConverter}}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- Transfers History DataGrid -->
+        <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}">
+            <DataGrid ItemsSource="{Binding Transfers}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Transfer #" Binding="{Binding TransferNumber}" Width="1.2*"/>
+                    <DataGridTextColumn Header="Supervisor" Binding="{Binding SupervisorName}" Width="2*"/>
+                    <DataGridTextColumn Header="Source Company Account" Binding="{Binding SourceAccountName}" Width="2*"/>
+                    <DataGridTextColumn Header="Transfer Date" Binding="{Binding TransferDate}" Width="1.2*"/>
+                    <DataGridTextColumn Header="Method" Binding="{Binding PaymentMethod}" Width="*"/>
+                    <DataGridTextColumn Header="Reference #" Binding="{Binding ReferenceNumber}" Width="1.5*"/>
+                    <DataGridTextColumn Header="Amount Transferred" Binding="{Binding Amount, Converter={StaticResource CurrencyConverter}}" Width="1.5*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Modal Dialog: Issue Fund Transfer -->
+        <Grid Grid.RowSpan="3" Background="#80000000" Visibility="{Binding IsFormVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Border Width="480" Background="White" CornerRadius="10" Padding="28" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="Issue Funds to Site Supervisor" FontSize="18" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}" Margin="0,0,0,16"/>
+
+                    <TextBlock Text="Transfer Number" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding FormTransferNumber, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Select Supervisor *" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding Supervisors}" SelectedValue="{Binding FormSupervisorId}" SelectedValuePath="Id" DisplayMemberPath="FullName" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Source Company Account (Balance will decrease) *" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding Accounts}" SelectedValue="{Binding FormAccountId}" SelectedValuePath="Id" DisplayMemberPath="AccountName" Margin="0,0,0,12"/>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                            <TextBlock Text="Amount to Issue (₹) *" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding FormAmount, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                            <TextBlock Text="Transfer Date *" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding FormDate, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                            <TextBlock Text="Payment Method *" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <ComboBox SelectedValue="{Binding FormMethod}" SelectedValuePath="Tag">
+                                <ComboBoxItem Content="UPI" Tag="upi" IsSelected="True"/>
+                                <ComboBoxItem Content="Bank Transfer (NEFT/IMPS)" Tag="bank_transfer"/>
+                                <ComboBoxItem Content="Cash Handover" Tag="cash"/>
+                                <ComboBoxItem Content="Cheque" Tag="cheque"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                            <TextBlock Text="Reference / UTR #" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding FormReference, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Notes / Purpose" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding FormNotes, UpdateSourceTrigger=PropertyChanged}" Height="50" AcceptsReturn="True" TextWrapping="Wrap" Margin="0,0,0,20"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Cancel" Command="{Binding CloseFormCommand}" Style="{StaticResource OutlinedButtonStyle}" Margin="0,0,10,0"/>
+                        <Button Content="Confirm Transfer" Command="{Binding SaveTransferCommand}" Style="{StaticResource PrimaryButtonStyle}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

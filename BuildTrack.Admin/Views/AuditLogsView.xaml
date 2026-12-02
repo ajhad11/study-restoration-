@@ -1,0 +1,44 @@
+<UserControl x:Class="BuildTrack.Admin.Views.AuditLogsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:BuildTrack.Admin.ViewModels"
+             mc:Ignorable="d" d:DesignHeight="700" d:DesignWidth="1000"
+             d:DataContext="{d:DesignInstance vm:AuditLogsViewModel}">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="System Audit Logs &amp; Security Trail" FontSize="18" FontWeight="Bold" Foreground="{StaticResource MainTextBrush}"/>
+                <TextBlock Text="Immutable administrative record of financial operations, fund transfers, and modifications" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"/>
+            </StackPanel>
+            <Button Grid.Column="1" Content="↻ Refresh Logs" Command="{Binding LoadCommand}" Style="{StaticResource OutlinedButtonStyle}"/>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+            <TextBox Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" ToolTip="Search by action, table name, details, actor..."/>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}">
+            <DataGrid ItemsSource="{Binding Logs}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Timestamp (UTC)" Binding="{Binding Timestamp, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" Width="1.5*"/>
+                    <DataGridTextColumn Header="Actor" Binding="{Binding ActorEmail}" Width="1.8*"/>
+                    <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="*"/>
+                    <DataGridTextColumn Header="Target Table" Binding="{Binding TableName}" Width="1.5*"/>
+                    <DataGridTextColumn Header="Operation Details" Binding="{Binding Details}" Width="3*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>
